@@ -1,0 +1,27 @@
+name: MagicWiFi
+options:
+  bundleIdPrefix: ru.sanyatravma
+  deploymentTarget:
+    iOS: "14.0"
+  createIntermediateGroups: true
+
+targets:
+  MagicWiFi:
+    type: application
+    platform: iOS
+    sources:
+      - path: MagicWiFi
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.sanyatravma.magicwifi
+        INFOPLIST_FILE: MagicWiFi/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.0
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
