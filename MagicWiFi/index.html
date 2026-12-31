@@ -18,10 +18,10 @@
     --blue: #0088FF;
     --green: #34C759;
     --key: 84px;
-    --pn: 36px;
+    --pn: 37px;
     --pl: 10px;
-    --gv: 16px;
-    --gh: 20px;
+    --gv: 25px;
+    --gh: 27px;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
   html, body { height: 100vh; }
@@ -30,7 +30,6 @@
   button { font-family: inherit; color: inherit; }
   ::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
-  /* ===== экран настроек ===== */
   #home { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; background: #121212; z-index: 40; padding: 18px 16px 40px; display: none; }
   #home.show { display: block; }
   #home h1 { font-size: 24px; font-weight: 800; color: #00e676; text-align: center; }
@@ -55,11 +54,16 @@
   #prev .h { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.75); font-size: 11px; }
   .hint { color: #5f6b7a; font-size: 11px; line-height: 16px; margin-top: 8px; }
 
-  /* ===== локскрин ===== */
   #lock { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: none; }
   #lock.show { display: block; }
   #bg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000 center/cover no-repeat; z-index: 0; }
   #shade { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.18) 40%, rgba(0,0,0,.55)); z-index: 1; pointer-events: none; }
+
+  /* чёрная капсула с замком (как Dynamic Island) — только в режиме ввода */
+  #island { display: none; position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); width: 35.6vw; height: 9.8vw; min-height: 30px; border-radius: 999px; background: #000; z-index: 3; align-items: center; justify-content: center; }
+  #lock.entering #island { display: flex; }
+  #island svg { width: 4.2vw; height: 5vw; min-width: 13px; min-height: 16px; }
+
   #lockInner {
     position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; align-items: center;
     padding-top: constant(safe-area-inset-top); padding-top: env(safe-area-inset-top);
@@ -71,28 +75,29 @@
   #clockWrap { display: flex; flex-direction: column; align-items: center; }
   #clock { font-size: 62px; font-weight: 600; letter-spacing: 2px; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
   #date { font-size: 17px; font-weight: 600; margin-top: 4px; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
-  #lock.entering #clock { font-size: 46px; }
-  #lock.entering #date { font-size: 15px; margin-top: 2px; }
-  #lockHint { color: rgba(255,255,255,.88); font-size: 16px; margin-top: 44px; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
-  #lock.entering #lockHint { margin-top: 16px; font-size: 15px; }
+  #lockHint { color: rgba(255,255,255,.88); font-size: 17px; margin-top: 44px; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
   #cells { display: flex; margin-top: 18px; }
-  #lock.entering #cells { margin-top: 12px; }
-  .cell { width: 13px; height: 13px; border-radius: 7px; border: 1.5px solid rgba(255,255,255,.85); background: transparent; }
-  .cell + .cell { margin-left: 16px; }
+  .cell { width: 15px; height: 15px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,.85); background: transparent; }
+  .cell + .cell { margin-left: 22px; }
   .cell.on { background: #fff; }
   #lockInner.shake { animation: shake .4s; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
 
-  /* ===== клавиатура кода-пароля (адаптивная под экран) ===== */
-  #pinPad { display: none; flex: 0 0 auto; grid-template-columns: repeat(3, 84px); column-gap: 20px; row-gap: 16px; justify-content: center; justify-items: center; margin-bottom: 6px; }
+  /* при вводе кода: часов нет, подсказка под капсулой, клавиатура прижата к низу */
+  #lock.entering #clockWrap { display: none; }
+  #lock.entering #topZone { flex: 0 0 auto; }
+  #lock.entering #lockHint { margin-top: 20vh; font-size: 16px; }
+  #lock.entering #cells { margin-top: 14px; }
+  #lock.entering #pinPad { display: grid; margin-top: auto; margin-bottom: 13vh; }
+
+  #pinPad { display: none; flex: 0 0 auto; grid-template-columns: repeat(3, 84px); column-gap: 27px; row-gap: 25px; justify-content: center; justify-items: center; }
   @supports (width: var(--key)) {
     #pinPad { grid-template-columns: repeat(3, var(--key)); column-gap: var(--gh); row-gap: var(--gv); }
   }
-  #lock.entering #pinPad { display: grid; }
   .padKey {
     width: 84px; height: 84px; border-radius: 50%;
-    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.16);
-    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.34);
+    -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     color: #fff; cursor: pointer; touch-action: manipulation;
   }
@@ -100,11 +105,11 @@
     .padKey { width: var(--key); height: var(--key); }
   }
   .padKey:active { background: rgba(255,255,255,.38); }
-  .padKey .pn { font-size: 34px; font-weight: 300; line-height: 1; }
+  .padKey .pn { font-size: 37px; font-weight: 300; line-height: 1; }
   @supports (font-size: var(--pn)) {
     .padKey .pn { font-size: var(--pn); }
   }
-  .padKey .pl { font-size: 9px; letter-spacing: 1.4px; line-height: 1.15; opacity: .62; margin-top: 2px; }
+  .padKey .pl { font-size: 10px; letter-spacing: 1.6px; line-height: 1.2; opacity: .78; margin-top: 2px; }
   @supports (font-size: var(--pl)) {
     .padKey .pl { font-size: var(--pl); }
   }
@@ -113,11 +118,10 @@
   @supports (width: var(--key)) {
     .padGhost { width: var(--key); height: var(--key); }
   }
-  #padBottom { flex: 0 0 auto; width: 100%; display: none; justify-content: space-between; align-items: center; padding: 0 28px 8px; font-size: 17px; color: #fff; box-sizing: border-box; }
+  #padBottom { flex: 0 0 auto; width: 100%; display: none; justify-content: space-between; align-items: center; padding: 0 6vw 10px; font-size: 17px; color: #fff; box-sizing: border-box; }
   #lock.entering #padBottom { display: flex; }
   #lockCancel { background: none; border: none; color: #fff; font-size: 17px; cursor: pointer; }
 
-  /* ===== фейковый экран «Настройки → Wi‑Fi» ===== */
   #fakewifi { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: var(--light); color: var(--label); z-index: 35; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 40px; -webkit-font-smoothing: antialiased; }
   #fakewifi.show { display: block; }
   .wifi-nav { position: -webkit-sticky; position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 44px; box-sizing: content-box;
@@ -156,7 +160,6 @@
   .net-info { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--blue); color: var(--blue); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; line-height: 1; }
   .wifi-footnote { font-size: 13px; color: var(--gray); margin: 0 32px 18px; line-height: 18px; letter-spacing: -.08px; }
 
-  /* ===== мерцание экрана ===== */
   #wflash { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; pointer-events: none; opacity: 0; background: #000; }
   #wflash.flicker { animation: screenFlicker .45s linear infinite; }
   @keyframes screenFlicker {
@@ -177,7 +180,6 @@
 </head>
 <body>
 
-<!-- ================= настройки ================= -->
 <div id="home" class="show">
   <h1>Magic Wi‑Fi</h1>
   <div class="sub">BLE-канал · локскрин и код-пароль</div>
@@ -233,10 +235,14 @@
   </div>
 </div>
 
-<!-- ================= локскрин ================= -->
 <div id="lock">
   <div id="bg"></div>
   <div id="shade"></div>
+
+  <div id="island">
+    <svg viewBox="0 0 431 512" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(0,512) scale(0.1,-0.1)" fill="#ffffff" stroke="none"><path d="M2026 4750 c-176 -20 -359 -84 -497 -175 -102 -67 -252 -222 -312 -321 -91 -153 -148 -316 -177 -505 -6 -41 -14 -235 -17 -431 l-6 -357 -51 -12 c-117 -27 -218 -104 -271 -208 -62 -123 -60 -88 -60 -1076 0 -841 1 -904 18 -964 48 -170 137 -265 292 -314 l70 -22 1140 0 c1078 0 1143 1 1200 18 162 50 248 139 302 312 17 56 18 115 18 965 0 972 1 954 -52 1067 -51 109 -178 209 -292 228 l-41 7 0 308 c0 342 -9 466 -45 617 -55 232 -141 389 -300 548 -121 121 -214 183 -358 241 -158 62 -390 93 -561 74z m274 -344 c358 -65 592 -341 630 -744 5 -59 10 -239 10 -399 l0 -293 -780 0 -780 0 0 349 c0 385 7 458 60 602 78 213 242 379 452 455 114 42 277 53 408 30z"/></g></svg>
+  </div>
+
   <div id="lockInner">
     <div id="topZone">
       <div id="clockWrap">
@@ -272,7 +278,6 @@
   </div>
 </div>
 
-<!-- ================= фейковый экран Wi‑Fi ================= -->
 <div id="fakewifi">
   <div class="wifi-nav">
     <div class="wifi-back">‹</div>
@@ -323,7 +328,6 @@
   </div>
 </div>
 
-<!-- ================= шаблоны svg-иконок ================= -->
 <div id="tplLock" hidden>
 <svg viewBox="0 0 431 512" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(0,512) scale(0.1,-0.1)" fill="#000000" stroke="none"><path d="M2026 4750 c-176 -20 -359 -84 -497 -175 -102 -67 -252 -222 -312 -321 -91 -153 -148 -316 -177 -505 -6 -41 -14 -235 -17 -431 l-6 -357 -51 -12 c-117 -27 -218 -104 -271 -208 -62 -123 -60 -88 -60 -1076 0 -841 1 -904 18 -964 48 -170 137 -265 292 -314 l70 -22 1140 0 c1078 0 1143 1 1200 18 162 50 248 139 302 312 17 56 18 115 18 965 0 972 1 954 -52 1067 -51 109 -178 209 -292 228 l-41 7 0 308 c0 342 -9 466 -45 617 -55 232 -141 389 -300 548 -121 121 -214 183 -358 241 -158 62 -390 93 -561 74z m274 -344 c358 -65 592 -341 630 -744 5 -59 10 -239 10 -399 l0 -293 -780 0 -780 0 0 349 c0 385 7 458 60 602 78 213 242 379 452 455 114 42 277 53 408 30z"/></g></svg>
 </div>
@@ -340,15 +344,14 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  var FOCUS_DELAY = 5000;      // задержка перед анимацией на фейковом экране Wi‑Fi
-  var OTHER_TOTAL = 15;        // строк «Другие сети»
+  var FOCUS_DELAY = 5000;
+  var OTHER_TOTAL = 15;
   var FALLBACK = [
     "MTS_Home", "TP-Link_D8D5", "Beeline_5G", "Rostelecom-2G", "MGTS_2101",
     "Keenetic-1234", "MegaFon_Home", "DIR-300", "TP-LINK_2F4A", "ASUS_RT",
     "ZTE_5G", "D-Link_4A21", "Mikrotik_HOME", "Home_Network", "WiFi-Dom"
   ];
 
-  /* ================= хранилище / тосты ================= */
   var store = {
     get: function (k) { try { var v = localStorage.getItem(k); return v === null ? "" : v; } catch (e) { return ""; } },
     set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
@@ -367,7 +370,6 @@
     try { toast("Ошибка скрипта: " + (ev.message || "?"), 6000); } catch (e) {}
   });
 
-  /* ================= тема системных областей ================= */
   var themeMeta = $("themeColor");
   function setChrome(light) {
     var c = light ? "#F2F2F7" : "#000000";
@@ -376,7 +378,6 @@
     document.body.style.background = c;
   }
 
-  /* ================= часы ================= */
   var MON = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
   var WD = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
 
@@ -394,7 +395,6 @@
   tick();
   setInterval(tick, 1000);
 
-  /* ================= адаптация клавиатуры ================= */
   function getSafe(side) {
     try {
       var el = document.createElement("div");
@@ -409,6 +409,7 @@
     } catch (e) { return 0; }
   }
 
+  /* пропорции взяты из оригинала: кнопка ~19% ширины, зазор 0.32/0.30 */
   function fitKeyboard() {
     try {
       var vv = window.visualViewport;
@@ -417,21 +418,13 @@
       var top = getSafe("top"), bot = getSafe("bottom");
       var availH = vh - top - bot;
 
-      // по ширине: 3 колонки + 2 промежутка по 0.21*key + поля 24px
-      var byW = Math.floor((vw - 24) / (3 + 0.42));
-      // по высоте: 4 ряда + 3 промежутка по 0.17*key; резерв на часы/дату/подсказку/точки/низ
-      var reserved = 170;
-      var byH = Math.floor((availH - reserved) / (4 + 0.51));
+      var key = Math.min(Math.round(vw * 0.19), Math.round(availH * 0.088));
+      if (key < 48) key = 48;
 
-      // потолок 96 — как в системной клавиатуре на Pro Max (440pt)
-      var key = Math.min(96, byW, byH);
-      if (key < 44) key = 44;
-      if (key > 96) key = 96;
-
-      var pn = Math.round(key * 0.42);
-      var pl = Math.max(9, Math.min(12, Math.round(key * 0.105)));
-      var gv = Math.round(key * 0.17);
-      var gh = Math.round(key * 0.21);
+      var pn = Math.round(key * 0.44);
+      var pl = Math.max(10, Math.round(key * 0.115));
+      var gv = Math.round(key * 0.30);
+      var gh = Math.round(key * 0.32);
 
       var s = document.documentElement.style;
       s.setProperty("--key", key + "px");
@@ -449,7 +442,6 @@
     window.visualViewport.addEventListener("resize", fitKeyboard);
   }
 
-  /* ================= Web Bluetooth ================= */
   var SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
   var RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
   var TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
@@ -557,7 +549,6 @@
     return btChar.writeValue(bytes);
   }
 
-  /* ================= настройки: фон и пауза ================= */
   var bg = store.get("mw_bg");
   var delaySec = parseInt(store.get("mw_delay") || "10", 10);
   if (isNaN(delaySec)) delaySec = 10;
@@ -573,7 +564,6 @@
     if (p) p.style.backgroundImage = url ? "url(" + url + ")" : "none";
   }
 
-  /* ================= локскрин: пин ================= */
   var RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
   var SUITS = ["\u2660\uFE0F","\u2665\uFE0F","\u2663\uFE0F","\u2666\uFE0F"];
 
@@ -621,7 +611,6 @@
     });
   }
 
-  /* ================= фейковый экран Wi‑Fi ================= */
   var fakeTimers = [];
   var LOCK_SVG = $("tplLock").innerHTML.trim();
   var WIFI_SVG = $("tplWifi").innerHTML.trim();
@@ -683,13 +672,14 @@
     var list = $("fw-list");
     var names = lastNeighbors.slice(0, 8);
     var hasNames = names.length > 0;
-    var pool = hasNames ? names.concat(FALLBACK) : FALLBACK;
 
     if (hasNames) {
       $("knownSec").style.display = "flex";
       $("knownList").style.display = "block";
       $("knownList").appendChild(buildNetRow(names[0]).row);
     }
+
+    var pool = hasNames ? names.slice(1).concat(FALLBACK) : FALLBACK;
 
     var rows = [];
     for (var i = 0; i < OTHER_TOTAL; i++) {
@@ -759,7 +749,6 @@
     busy = false; pin = ""; paint();
     tick();
     fitKeyboard();
-    // пересчитываем ещё раз после отрисовки (после display: grid)
     setTimeout(fitKeyboard, 50);
     try {
       if (navigator.wakeLock) {
@@ -783,7 +772,6 @@
     }
   }
 
-  /* ================= обработчики ================= */
   $("pinPad").addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest("button[data-d]") : null;
     if (!b) return;
@@ -851,7 +839,6 @@
     toast("Фон убран", 1500);
   });
 
-  /* ================= старт ================= */
   showBg(bg);
   paintDelay();
   refreshBtHint();
