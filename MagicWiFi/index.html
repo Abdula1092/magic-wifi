@@ -17,11 +17,11 @@
     --sep: rgba(60,60,67,.29);
     --blue: #0088FF;
     --green: #34C759;
-    --key: 68px;
-    --pn: 30px;
-    --pl: 8px;
-    --gv: 14px;
-    --gh: 16px;
+    --key: 84px;
+    --pn: 36px;
+    --pl: 10px;
+    --gv: 16px;
+    --gh: 20px;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
   html, body { height: 100vh; }
@@ -83,15 +83,15 @@
   #lockInner.shake { animation: shake .4s; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
 
-  /* ===== клавиатура кода-пароля (адаптивная) ===== */
-  #pinPad { display: none; flex: 0 0 auto; grid-template-columns: repeat(3, 68px); column-gap: 16px; row-gap: 14px; justify-content: center; justify-items: center; margin-bottom: 10px; }
+  /* ===== клавиатура кода-пароля (адаптивная под экран) ===== */
+  #pinPad { display: none; flex: 0 0 auto; grid-template-columns: repeat(3, 84px); column-gap: 20px; row-gap: 16px; justify-content: center; justify-items: center; margin-bottom: 6px; }
   @supports (width: var(--key)) {
     #pinPad { grid-template-columns: repeat(3, var(--key)); column-gap: var(--gh); row-gap: var(--gv); }
   }
   #lock.entering #pinPad { display: grid; }
   .padKey {
-    width: 68px; height: 68px; border-radius: 50%;
-    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.18);
+    width: 84px; height: 84px; border-radius: 50%;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.16);
     -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     color: #fff; cursor: pointer; touch-action: manipulation;
@@ -100,16 +100,16 @@
     .padKey { width: var(--key); height: var(--key); }
   }
   .padKey:active { background: rgba(255,255,255,.38); }
-  .padKey .pn { font-size: 30px; font-weight: 400; line-height: 1; }
+  .padKey .pn { font-size: 34px; font-weight: 300; line-height: 1; }
   @supports (font-size: var(--pn)) {
     .padKey .pn { font-size: var(--pn); }
   }
-  .padKey .pl { font-size: 8px; letter-spacing: 1.4px; line-height: 1.15; opacity: .62; margin-top: 2px; }
+  .padKey .pl { font-size: 9px; letter-spacing: 1.4px; line-height: 1.15; opacity: .62; margin-top: 2px; }
   @supports (font-size: var(--pl)) {
     .padKey .pl { font-size: var(--pl); }
   }
   .padKey .pl.hidden { visibility: hidden; }
-  .padGhost { width: 68px; height: 68px; }
+  .padGhost { width: 84px; height: 84px; }
   @supports (width: var(--key)) {
     .padGhost { width: var(--key); height: var(--key); }
   }
@@ -417,20 +417,21 @@
       var top = getSafe("top"), bot = getSafe("bottom");
       var availH = vh - top - bot;
 
-      // по ширине: 3 колонки + 2 промежутка по 0.28*key + поля 40px
-      var byW = Math.floor((vw - 40) / (3 + 0.56));
-      // по высоте: 4 ряда + 3 промежутка по 0.2*key; резерв на часы/дату/подсказку/точки/низ
-      var reserved = 190;
-      var byH = Math.floor((availH - reserved) / (4 + 0.6));
+      // по ширине: 3 колонки + 2 промежутка по 0.21*key + поля 24px
+      var byW = Math.floor((vw - 24) / (3 + 0.42));
+      // по высоте: 4 ряда + 3 промежутка по 0.17*key; резерв на часы/дату/подсказку/точки/низ
+      var reserved = 170;
+      var byH = Math.floor((availH - reserved) / (4 + 0.51));
 
-      var key = Math.min(78, byW, byH);
-      if (key < 40) key = 40;
-      if (key > 78) key = 78;
+      // потолок 96 — как в системной клавиатуре на Pro Max (440pt)
+      var key = Math.min(96, byW, byH);
+      if (key < 44) key = 44;
+      if (key > 96) key = 96;
 
-      var pn = Math.round(key * 0.45);
-      var pl = Math.max(8, Math.round(key * 0.115));
-      var gv = Math.round(key * 0.20);
-      var gh = Math.round(key * 0.28);
+      var pn = Math.round(key * 0.42);
+      var pl = Math.max(9, Math.min(12, Math.round(key * 0.105)));
+      var gv = Math.round(key * 0.17);
+      var gh = Math.round(key * 0.21);
 
       var s = document.documentElement.style;
       s.setProperty("--key", key + "px");
@@ -758,6 +759,8 @@
     busy = false; pin = ""; paint();
     tick();
     fitKeyboard();
+    // пересчитываем ещё раз после отрисовки (после display: grid)
+    setTimeout(fitKeyboard, 50);
     try {
       if (navigator.wakeLock) {
         navigator.wakeLock.request("screen").then(function (w) { wakeLock = w; }).catch(function () {});
