@@ -15,7 +15,7 @@
     --label: #000000;
     --gray: #8E8E93;
     --sep: rgba(60,60,67,.29);
-    --blue: #0088FF;
+    --blue: #007AFF;
     --green: #34C759;
     --key: 84px;
     --pn: 37px;
@@ -127,17 +127,18 @@
   .wifi-nav { position: -webkit-sticky; position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 44px; box-sizing: content-box;
     padding-top: constant(safe-area-inset-top); padding-top: env(safe-area-inset-top);
     background: var(--light); border-bottom: .5px solid var(--sep); }
-  .wifi-back { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.92); display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--blue); line-height: 1; padding-bottom: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.10); }
-  .wifi-navtitle { font-size: 17px; font-weight: 600; letter-spacing: -.4px; }
-  .wifi-edit { background: rgba(255,255,255,.92); border-radius: 18px; padding: 7px 14px; font-size: 15px; font-weight: 600; color: var(--label); box-shadow: 0 1px 3px rgba(0,0,0,.10); }
-  .wifi-card { background: var(--card); border-radius: 12px; margin: 18px 16px; overflow: hidden; }
-  .wifi-card-top { display: flex; padding: 14px 16px 10px; }
-  .wifi-card-top > * + * { margin-left: 12px; }
-  .wifi-ic { width: 30px; height: 30px; border-radius: 7px; background: var(--blue); display: flex; align-items: center; justify-content: center; flex: none; margin-top: 1px; }
-  .wifi-ic svg { width: 21px; height: 15.3px; display: block; }
-  .wifi-h { font-size: 20px; font-weight: 600; letter-spacing: -.45px; line-height: 25px; }
-  .wifi-desc { font-size: 13px; line-height: 18px; color: var(--gray); margin-top: 4px; letter-spacing: -.08px; }
+  .wifi-back { width: 38px; height: 38px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .wifi-back svg { width: 18px; height: 18px; display: block; }
+  .wifi-navtitle { display: none; font-size: 17px; font-weight: 600; letter-spacing: -.4px; }
+  .wifi-edit { background: #FFFFFF; border-radius: 20px; padding: 8px 16px; font-size: 16px; font-weight: 600; color: var(--label); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .wifi-card { background: var(--card); border-radius: 24px; margin: 18px 16px; overflow: hidden; }
+  .wifi-card-top { display: flex; flex-direction: column; align-items: flex-start; padding: 20px 20px 16px; }
+  .wifi-ic { width: 58px; height: 58px; border-radius: 16px; background: linear-gradient(180deg, #3BA4FF 0%, #0A7CFF 100%); display: flex; align-items: center; justify-content: center; flex: none; }
+  .wifi-ic svg { width: 38px; height: 27.7px; display: block; }
+  .wifi-h { font-size: 30px; font-weight: 700; letter-spacing: -.6px; line-height: 36px; margin-top: 14px; }
+  .wifi-desc { font-size: 17px; line-height: 22px; color: var(--gray); margin-top: 6px; letter-spacing: -.2px; }
   .wifi-link { color: var(--blue); }
+  .wifi-link.wifi-more { display: block; font-size: 17px; line-height: 22px; margin-top: 2px; }
   .wifi-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 16px; font-size: 17px; letter-spacing: -.4px; min-height: 44px; }
   .wifi-card-top + .wifi-row { border-top: .5px solid var(--sep); }
   .switch { width: 51px; height: 31px; border-radius: 16px; background: #E5E5EA; position: relative; flex: none; }
@@ -147,7 +148,7 @@
   .wifi-section { font-size: 13px; color: var(--gray); margin: 0 32px 8px; display: flex; align-items: center; letter-spacing: -.08px; }
   .wifi-spinner { width: 14px; height: 14px; border: 2px solid #C7C7CC; border-top-color: var(--gray); border-radius: 50%; display: inline-block; animation: spin 1s linear infinite; margin-left: 8px; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .wifi-group { background: var(--card); border-radius: 12px; margin: 0 16px 18px; overflow: hidden; }
+  .wifi-group { background: var(--card); border-radius: 18px; margin: 0 16px 18px; overflow: hidden; }
   .wifi-group:empty { display: none; }
   .net { position: relative; display: flex; align-items: center; min-height: 52px; padding: 0 12px 0 16px; font-size: 17px; letter-spacing: -.4px; }
   .net + .net::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: .5px; background: var(--sep); }
@@ -280,8 +281,8 @@
 
 <div id="fakewifi">
   <div class="wifi-nav">
-    <div class="wifi-back">‹</div>
-    <div class="wifi-navtitle">Wi‑Fi</div>
+    <div class="wifi-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 L7.5 12 L15.5 19.5" fill="none" stroke="#000000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="wifi-navtitle"></div>
     <div class="wifi-edit">Изменить</div>
   </div>
 
@@ -290,10 +291,9 @@
       <div class="wifi-ic">
         <svg viewBox="0 0 512 374" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(0,374) scale(0.1,-0.1)" fill="#ffffff" stroke="none"><path d="M2250 3416 c-658 -78 -1228 -327 -1681 -737 -112 -102 -144 -158 -144 -254 1 -83 24 -141 81 -205 52 -57 103 -80 184 -80 88 0 157 34 285 141 356 300 740 472 1215 546 163 25 577 25 740 0 272 -43 501 -114 730 -228 168 -83 354 -203 465 -299 172 -149 266 -185 387 -148 91 27 176 141 185 248 11 119 -40 197 -237 362 -387 325 -914 554 -1475 640 -170 26 -567 33 -735 14z"/><path d="M2370 2298 c-133 -12 -315 -51 -445 -94 -301 -99 -641 -316 -706 -451 -64 -133 11 -317 159 -390 108 -53 219 -30 352 72 147 113 349 210 537 257 77 20 114 23 293 23 179 0 216 -3 293 -23 187 -47 390 -144 534 -255 92 -70 138 -90 224 -95 61 -3 85 0 120 15 166 74 243 273 161 416 -52 89 -253 235 -462 336 -331 159 -695 224 -1060 189z"/><path d="M2421 1169 c-197 -39 -393 -154 -446 -264 -26 -53 -27 -59 -16 -108 14 -63 48 -108 161 -213 176 -165 222 -202 287 -235 61 -30 77 -33 153 -34 76 0 92 3 150 32 94 46 398 320 436 393 11 21 18 57 18 92 1 47 -4 63 -29 99 -63 90 -239 191 -395 229 -90 21 -236 25 -319 9z"/></g></svg>
       </div>
-      <div class="wifi-card-info">
-        <div class="wifi-h">Wi‑Fi</div>
-        <div class="wifi-desc">Подключайтесь к сетям Wi‑Fi, просматривайте доступные сети и управляйте настройками подключения к сетям и точкам доступа поблизости. <span class="wifi-link">Подробнее…</span></div>
-      </div>
+      <div class="wifi-h">Wi‑Fi</div>
+      <div class="wifi-desc">Подключайтесь к сетям Wi‑Fi, просматривайте доступные сети и управляйте настройками подключения к сетям и точкам доступа поблизости.</div>
+      <div class="wifi-link wifi-more">Подробнее…</div>
     </div>
     <div class="wifi-row">
       <span>Wi‑Fi</span>
