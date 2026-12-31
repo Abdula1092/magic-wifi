@@ -3,7 +3,7 @@ import WebKit
 
 /// WKWebView с локальным index.html + мост window.MagicBLE + полифил navigator.bluetooth.
 /// Статус-бар и home indicator скрыты, экран не гаснет.
-final class MagicViewController: UIViewController {
+final class MagicViewController: UIViewController, WKScriptMessageHandler {
 
     private let ble = MagicBLE()
     private var webView: WKWebView!
@@ -28,7 +28,7 @@ final class MagicViewController: UIViewController {
                                      injectionTime: .atDocumentStart,
                                      forMainFrameOnly: true)
         ucc.addUserScript(bootstrap)
-        ucc.add(self, contentWorld: .page, name: "magicBle")
+        ucc.add(self, name: "magicBle")
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
@@ -106,8 +106,9 @@ final class MagicViewController: UIViewController {
       var handler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.magicBle;
 
       function post(msg) {
-        if (!handler) return Promise.reject(new Error('bridge unavailable'));
-        return handler.postMessage(msg);
+        if (!handler) return Promise.resolve({ ok: false, detail: 'bridge unavailable' });
+        handler.postMessage(msg);
+        return Promise.resolve({ ok: true });
       }
 
       // на iOS в WKWebView navigator.vibrate нет — шлём в нативный генератор
@@ -216,42 +217,37 @@ final class MagicViewController: UIViewController {
       window.MagicBLE = {
         available: !!handler,
         send: function (cmd) { return post({ cmd: 'bleWrite', text: String(cmd) }); },
-        status: function () { return post({ cmd: 'status' }); },
+        status: function () {
+          return Promise.resolve({
+            state: bleState.state,
+            detail: bleState.detail,
+            connected: (bleState.state === 'ready' || bleState.state === 'connected'),
+            canWrite: (bleState.state === 'ready' || bleState.state === 'connected')
+          });
+        },
         onEvent: function (cb) { cbs.push(cb); }
       };
     })();
     """
 }
 
-// MARK: - WKScriptMessageHandlerWithReply
+// MARK: - WKScriptMessageHandler
 
-extension MagicViewController: WKScriptMessageHandlerWithReply {
+extension MagicViewController {
 
     func userContentController(_ userContentController: WKUserContentController,
-                               didReceive message: WKScriptMessage,
-                               replyHandler: @escaping (Any?, String?) -> Void) {
-
+                               didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any],
-              let cmd = body["cmd"] as? String else {
-            replyHandler(["ok": false, "error": "bad message"], nil)
-            return
-        }
-
-        if cmd == "status" {
-            replyHandler(ble.status(), nil)
-            return
-        }
+              let cmd = body["cmd"] as? String else { return }
 
         if cmd == "bleScan" || cmd == "scan" || cmd == "start" {
             ble.start()
-            replyHandler(["ok": true, "detail": "scan started"], nil)
             return
         }
 
         if cmd == "bleWrite" {
             let text = body["text"] as? String ?? ""
-            let (ok, detail) = ble.send(text)
-            replyHandler(["ok": ok, "detail": detail], nil)
+            _ = ble.send(text)
             return
         }
 
@@ -264,21 +260,21 @@ extension MagicViewController: WKScriptMessageHandlerWithReply {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
             }
-            replyHandler(["ok": true], nil)
             return
         }
 
         if cmd == "openSettings" {
             openSystemSettings()
-            replyHandler(["ok": true], nil)
             return
         }
 
-        let (ok, detail) = ble.send(cmd)
-        replyHandler(["ok": ok, "detail": detail], nil)
+        if cmd == "status" {
+            return
+        }
+
+        _ = ble.send(cmd)
     }
 
-    /// Попытка открыть системные Настройки (Wi-Fi на iOS 26+ не откроется, ниже — попробуем).
     private func openSystemSettings() {
         let candidates = ["App-Prefs:root=WIFI", "App-Prefs:root=WiFi", "App-Prefs:root", "prefs:root=WIFI"]
         for s in candidates {
